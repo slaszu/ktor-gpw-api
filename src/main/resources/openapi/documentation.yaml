@@ -138,6 +138,32 @@ paths:
                 type: "array"
                 items:
                   $ref: "#/components/schemas/StockPriceDTO"
+  /update-stock-code/{oldStockCode}/to/{newStockCode}:
+    get:
+      description: ""
+      parameters:
+        - name: "oldStockCode"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+        - name: "newStockCode"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            text/plain:
+              schema:
+                type: "string"
+              examples:
+                Example#1:
+                  value: ""
+                Example#2:
+                  value: ""
 components:
   schemas:
     StockDTO:

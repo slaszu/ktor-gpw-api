@@ -35,7 +35,7 @@ done
 
 #default, without arg
 if [ ${#dockerComposeTypesArgs[@]} -eq 0 ]; then
-    echo "Use only app ..."
+    echo "Use only github ..."
     dockerComposeTypesArgs+=( 'github' )
 fi
 

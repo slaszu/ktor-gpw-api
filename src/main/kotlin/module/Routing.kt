@@ -1,14 +1,15 @@
 package pl.slaszu.module
 
-import io.ktor.http.ContentType
-import io.ktor.openapi.OpenApiInfo
+import io.ktor.http.*
+import io.ktor.openapi.*
 import io.ktor.server.application.*
-import io.ktor.server.auth.authenticate
-import io.ktor.server.plugins.swagger.swaggerUI
+import io.ktor.server.auth.*
+import io.ktor.server.plugins.swagger.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.server.routing.openapi.OpenApiDocSource
+import io.ktor.server.routing.openapi.*
 import org.koin.ktor.ext.inject
+import pl.slaszu.database.api.StockPricePersister
 import pl.slaszu.database.api.StockPriceRepository
 import pl.slaszu.database.api.StockRepository
 import pl.slaszu.getIntQueryParam
@@ -20,6 +21,7 @@ fun Application.configureRouting() {
     val stockRepository by inject<StockRepository>()
     val stockPriceRepository by inject<StockPriceRepository>()
     val importService by inject<ImportService>()
+    val stockPricePersister by inject<StockPricePersister>()
 
     routing {
         get("/") {
@@ -70,7 +72,19 @@ fun Application.configureRouting() {
                 val dateTo = call.getLocalDatePathParam("dateTo")
                 importService.importData(dateFrom, dateTo)
                 call.respondText("Import from $dateFrom to $dateTo completed")
+            }
+            get("/update-stock-code/{oldStockCode}/to/{newStockCode}") {
 
+                val oldStockCode =
+                    call.parameters["oldStockCode"] ?: throw IllegalArgumentException("Invalid oldStockCode")
+                val newStockCode =
+                    call.parameters["newStockCode"] ?: throw IllegalArgumentException("Invalid newStockCode")
+                try {
+                    stockPricePersister.updateStockCode(oldStockCode, newStockCode)
+                    call.respondText("Updated stock code from $oldStockCode to $newStockCode completed")
+                } catch (e: IllegalArgumentException) {
+                    call.respondText("Error: ${e.message}")
+                }
             }
         }
     }

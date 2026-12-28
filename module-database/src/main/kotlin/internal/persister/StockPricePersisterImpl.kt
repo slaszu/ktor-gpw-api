@@ -55,6 +55,24 @@ internal class StockPricePersisterImpl(
         }
     }
 
+    override fun updateStockCode(oldStockCode: String, newStockCode: String) {
+
+        val oldStockId =
+            findStockByCode(oldStockCode) ?: throw IllegalArgumentException("Stock with code $oldStockCode not found")
+        val newStockId =
+            findStockByCode(newStockCode) ?: throw IllegalArgumentException("Stock with code $newStockCode not found")
+
+        transaction(database) {
+            StockPricesTable.update(
+                where = {
+                    StockPricesTable.stockId eq oldStockId
+                }
+            ) { row ->
+                row[StockPricesTable.stockId] = newStockId
+            }
+        }
+    }
+
     private fun findStockPriceId(stockId: UUID, date: LocalDate): UUID? {
         return transaction(database) {
             StockPricesTable
